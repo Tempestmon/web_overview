@@ -10,7 +10,7 @@ RUN npm run build
 
 FROM rust:1.98-trixie AS chef
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      pkg-config protobuf-compiler cmake build-essential \
+      pkg-config protobuf-compiler cmake build-essential libcurl4-openssl-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN cargo install cargo-chef --locked
 WORKDIR /app
