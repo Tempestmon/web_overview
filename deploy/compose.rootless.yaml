@@ -1,0 +1,68 @@
+# Rootless Podman on hosts without systemd cgroup delegation (e.g. runit/elogind + runc)
+# cannot apply memory cgroup limits or run systemd-timer-based healthchecks;
+# drop mem_limit, disable container healthchecks (so State.Health does not stay "starting"
+# forever and trigger chaos-controller's watchdog), switch service_healthy dependencies to
+# service_started (services retry on startup), and run the socket proxy as userns root.
+services:
+  traefik:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+  gateway-1:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+  gateway-2:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+  order-svc:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+    depends_on:
+      postgres: { condition: service_started }
+      kafka: { condition: service_started }
+      payment-svc: { condition: service_started }
+  kitchen-svc:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+    depends_on:
+      kafka: { condition: service_started }
+  payment-svc:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+  courier-svc:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+    depends_on:
+      kafka: { condition: service_started }
+  analytics-svc:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+    depends_on:
+      kafka: { condition: service_started }
+      clickhouse: { condition: service_started }
+  clickhouse:
+    mem_limit: !reset null
+    ulimits: !reset null
+    healthcheck: !override { disable: true }
+  postgres:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+  redis:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+  kafka:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+  docker-socket-proxy:
+    mem_limit: !reset null
+    user: "0:0"
+  chaos-controller:
+    mem_limit: !reset null
+    healthcheck: !override { disable: true }
+  loadgen: { mem_limit: !reset null }
+  kafka-exporter:
+    mem_limit: !reset null
+    depends_on:
+      kafka: { condition: service_started }
+  tempo: { mem_limit: !reset null }
+  prometheus: { mem_limit: !reset null }
+  grafana: { mem_limit: !reset null }
